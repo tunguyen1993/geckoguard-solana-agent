@@ -1,7 +1,7 @@
 # GeckoGuard — Grounded Autonomous Solana Market & Swap-Guard Agent
 
 **Track:** Superteam × CoinGecko *Long Tail Hackathon* — **AI Agents with CoinGecko Data**
-
+**Demo Video (1m 32s):** https://youtu.be/oBzve8q-oaM
 **One-line pitch:** An autonomous, citation-backed Solana due-diligence, long-tail DEX pool scout, and pre-trade swap-price guard agent (Web Console + MCP Server + CLI + Solana Actions/Blinks) that verifies every token and Jupiter quote against live CoinGecko data and Solana Mainnet RPC before an agent or trader signs.
 
 ---
