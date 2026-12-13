@@ -1,0 +1,30 @@
+{
+  "name": "geckoguard-solana-agent",
+  "version": "1.0.0",
+  "description": "Grounded autonomous Solana token due-diligence, DEX pool scout, wallet risk auditor, Solana Actions/Blink & MCP server powered by live CoinGecko data.",
+  "type": "module",
+  "main": "src/server.ts",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "tsx src/server.ts",
+    "mcp": "tsx src/mcp-server.ts",
+    "cli": "tsx src/cli.ts",
+    "build": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "test:live": "RUN_LIVE_TESTS=1 tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@solana/web3.js": "^1.98.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

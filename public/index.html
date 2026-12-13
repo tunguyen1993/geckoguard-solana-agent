@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeckoGuard | Grounded Solana Agent for CoinGecko Market Data</title>
+  <meta name="description" content="Verify Solana SPL token safety, compare Jupiter swap quotes against live CoinGecko prices, screen new DEX pools, and record audit hashes on Solana.">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/app.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="wordmark" href="#top">GeckoGuard</a>
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#guard">Trade guard</a></li>
+          <li><a href="#scout">Pool scout</a></li>
+          <li><a href="#wallet">Wallet audit</a></li>
+          <li><a href="#integrate">MCP &amp; Blink</a></li>
+        </ul>
+      </nav>
+      <button id="connectWalletBtn" class="btn" type="button">Connect wallet</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Stage Hero: Grounded Solana Token Due-Diligence Workbench -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>Verify every Solana token before your agent swaps.</h1>
+          <p class="lead">Live CoinGecko onchain pricing, Solana RPC authority checks, and Jupiter quote diffs in one auditable record.</p>
+
+          <form id="ddForm" class="audit-form" aria-label="Solana token due diligence">
+            <label for="mintInput" class="visually-hidden">Solana SPL token mint address</label>
+            <input
+              id="mintInput"
+              class="field"
+              type="text"
+              value="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+              placeholder="Paste Solana SPL mint address"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button id="runAuditBtn" class="btn btn--primary" type="submit">Run audit</button>
+          </form>
+
+          <div class="preset-row" aria-label="Quick token presets">
+            <button class="chip chip--active" type="button" data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
+            <button class="chip" type="button" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+            <button class="chip" type="button" data-mint="4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R">RAY</button>
+            <button class="chip" type="button" data-mint="EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm">WIF</button>
+          </div>
+
+          <p id="heroStatus" class="helper-line" role="status" aria-live="polite">Ready to verify against live CoinGecko and Solana Mainnet RPC.</p>
+        </div>
+
+        <!-- Live Grounded Audit Record Panel -->
+        <div class="panel" aria-label="Live token audit record">
+          <div class="panel-head">
+            <div>
+              <div id="ddTitle" class="panel-title">Jupiter (JUP)</div>
+              <div id="ddHash" class="panel-meta measured tone-cool">Awaiting live verification</div>
+            </div>
+            <span id="ddVerdict" class="state-tag state-tag--cool" role="status">Pending</span>
+          </div>
+
+          <div class="panel-strip">
+            <div class="metric-cell">
+              <span class="metric-label">CoinGecko price</span>
+              <span id="ddPrice" class="reading-lg">--</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">DEX liquidity</span>
+              <span id="ddLiquidity" class="reading-lg">--</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Safety score</span>
+              <span id="ddScore" class="reading-lg">--</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Check</th>
+                  <th>Measured</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="ddChecksBody">
+                <tr>
+                  <td>SPL mint and freeze authorities</td>
+                  <td class="measured">Loading live Solana RPC</td>
+                  <td class="measured tone-cool">SOL-1</td>
+                </tr>
+                <tr>
+                  <td>Solana DEX reserves and 24h volume</td>
+                  <td class="measured">Loading CoinGecko Onchain</td>
+                  <td class="measured tone-cool">CG-1</td>
+                </tr>
+                <tr>
+                  <td>24h realized volatility</td>
+                  <td class="measured">Loading hourly OHLCV</td>
+                  <td class="measured tone-cool">CG-3</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="ddMemoBlock" class="memo-block">
+            <p>Every figure in this memo is populated directly from live CoinGecko API and Solana Mainnet RPC responses.</p>
+          </div>
+
+          <div id="ddCitations" class="trail" aria-label="Evidence citations"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Pre-Trade Price Guard (CoinGecko Ref vs Jupiter Executable Quote) -->
+    <section id="guard" class="section section--deep">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-copy">
+            <h2>Does the swap quote match market reality?</h2>
+            <p>Compare live Jupiter v1 execution routes against CoinGecko reference prices before any agent signs.</p>
+          </div>
+          <div class="controls-inline">
+            <label for="guardSolInput" class="metric-label">Trade size (SOL)</label>
+            <input id="guardSolInput" class="field field--short" type="number" min="0.05" max="1000" step="0.5" value="2">
+            <label for="guardMaxDevInput" class="metric-label">Max spread (bps)</label>
+            <input id="guardMaxDevInput" class="field field--short" type="number" min="10" max="2000" step="10" value="150">
+            <button id="runGuardBtn" class="btn" type="button">Check quote</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div id="guardSummaryTitle" class="panel-title">SOL swap pre-trade check</div>
+              <div id="guardRoute" class="panel-meta measured tone-cool">Route pending</div>
+            </div>
+            <span id="guardDecision" class="state-tag state-tag--cool" role="status">Pending</span>
+          </div>
+
+          <div class="panel-strip">
+            <div class="metric-cell">
+              <span class="metric-label">CoinGecko reference</span>
+              <span id="guardCgRef" class="reading-lg">--</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Jupiter implied fill</span>
+              <span id="guardJupFill" class="reading-lg">--</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Spread deviation</span>
+              <span id="guardDevBps" class="reading-lg">--</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Policy gate</th>
+                  <th>Measured reading</th>
+                  <th>Policy limit</th>
+                  <th>Detail</th>
+                </tr>
+              </thead>
+              <tbody id="guardChecksBody">
+                <tr>
+                  <td>Quote spread vs CoinGecko</td>
+                  <td class="measured">Run check to compare live quote</td>
+                  <td class="measured">150 bps</td>
+                  <td>Detects stale pools, bad fills, and honeypot gaps.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Autonomous Long-Tail Pool Scout -->
+    <section id="scout" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-copy">
+            <h2>Long-tail Solana pools screened with drop reasons.</h2>
+            <p>Live CoinGecko trending and newly created pools filtered by reserves, 24h flow, and Solana SPL authority checks.</p>
+          </div>
+          <div class="controls-inline">
+            <button class="chip chip--active" type="button" data-scout-mode="both">All feeds</button>
+            <button class="chip" type="button" data-scout-mode="trending">Trending</button>
+            <button class="chip" type="button" data-scout-mode="new">New pools</button>
+            <button id="runScoutBtn" class="btn" type="button">Refresh scout</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div id="scoutSummary" class="panel-title">Live Solana pool decision log</div>
+            <div id="scoutCounts" class="panel-meta measured tone-cool">Loading live pools</div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pool</th>
+                  <th>DEX</th>
+                  <th>Liquidity</th>
+                  <th>24h volume</th>
+                  <th>Decision</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="scoutBody">
+                <tr>
+                  <td colspan="6" class="measured">Fetching live CoinGecko Solana pools and checking SPL mint authorities…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Wallet Risk Audit + On-Chain Solana Blink & MCP -->
+    <section id="wallet" class="section section--deep">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-copy">
+            <h2>Audit any Solana wallet and attest findings onchain.</h2>
+            <p>Price live SPL balances with CoinGecko, flag concentration risks, and build a 0 SOL Memo v2 attestation.</p>
+          </div>
+          <div class="controls-inline">
+            <label for="walletInput" class="visually-hidden">Solana wallet address</label>
+            <input
+              id="walletInput"
+              class="field"
+              type="text"
+              placeholder="Paste Solana wallet pubkey or connect Phantom"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button id="runWalletBtn" class="btn" type="button">Scan wallet</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Wallet exposure and risk flags</div>
+              <div id="walletTotal" class="panel-meta measured tone-cool">--</div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Balance</th>
+                    <th>Value</th>
+                    <th>Flags</th>
+                  </tr>
+                </thead>
+                <tbody id="walletBody">
+                  <tr>
+                    <td colspan="4">Enter a Solana wallet address or click Connect wallet to inspect live SPL positions.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="walletAlerts" class="memo-block">
+              <p>Read-only RPC lookup. No private keys or funds leave your wallet.</p>
+            </div>
+          </div>
+
+          <div id="integrate" class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Agent MCP server and Solana Blink</div>
+              <div class="panel-meta measured tone-cool">4 tools + Actions v2</div>
+            </div>
+            <pre class="code-well"><code>{
+  "mcpServers": {
+    "geckoguard": {
+      "command": "npm",
+      "args": ["run", "--silent", "mcp"],
+      "cwd": "./geckoguard-solana-agent"
+    }
+  }
+}</code></pre>
+            <div class="memo-block">
+              <p id="blinkStatus">Solana Action endpoint serves a live Memo v2 attestation transaction recording the verified CoinGecko and Solana RPC audit hash on-chain (0 SOL transfer).</p>
+            </div>
+            <div class="action-row">
+              <button id="previewBlinkBtn" class="btn" type="button">Inspect Blink JSON</button>
+              <button id="signAttestBtn" class="btn" type="button">Build Memo attestation</button>
+            </div>
+            <pre id="blinkOutput" class="code-well" hidden><code></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-mast">
+      <div class="wordmark">GeckoGuard</div>
+      <ul class="footer-links">
+        <li><a href="/api/health">Health JSON</a></li>
+        <li><a href="/actions.json">Solana actions.json</a></li>
+        <li><a href="/api/actions/attest?mint=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">Live Blink endpoint</a></li>
+        <li><a href="#top">Back to top</a></li>
+      </ul>
+      <p class="footer-note">Built for the Superteam x CoinGecko Long Tail Hackathon. All market and onchain metrics are fetched live with zero fabricated data.</p>
+    </div>
+  </footer>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
